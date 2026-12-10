@@ -114,10 +114,16 @@ export class MediaInputs {
           preview.preload = 'metadata';
           preview.setAttribute('aria-label', 'Anteprima di ' + entry.file.name);
           if (kind === 'video') preview.playsInline = true;
-          preview.addEventListener('loadedmetadata', () => { entry.duration = preview.duration; this.onChange(); });
+          preview.addEventListener('loadedmetadata', () => { entry.duration = preview.duration;
+            if (kind === 'video') {
+              entry.width = preview.videoWidth;
+              entry.height = preview.videoHeight;
+            }
+            info.querySelector('.media-facts').textContent = formatBytes(entry.file.size) + (Number.isFinite(entry.duration) ? ' · ' + entry.duration.toLocaleString('it-IT', {maximumFractionDigits: 2}) + ' s' : '');
+            this.onChange(); });
         }
         const info = element('div', 'media-info');
-        info.append(element('strong', 'media-name', entry.file.name), element('span', '', formatBytes(entry.file.size)));
+        info.append(element('strong', 'media-name', entry.file.name), element('span', 'media-facts', formatBytes(entry.file.size)));
         const actions = element('div', 'media-card-actions');
         if (max > 1) {
           for (const [delta, text, name] of [[-1, '↑', 'prima'], [1, '↓', 'dopo']]) {
